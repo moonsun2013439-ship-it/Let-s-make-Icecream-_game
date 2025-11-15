@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍨 프리미엄 아이스크림 문법 게임</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Pacifico&family=Cute+Font&display=swap');
+
+        /* === 1. 전체 레이아웃 및 배경 (아이스크림 가게 테마) === */
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            /* 아이스크림 가게 벽지 느낌 */
+            background-color: #f7e6e0;
+            background-image: repeating-linear-gradient(
+                135deg,
+                #fff2f0 0,
+                #fff2f0 10px,
+                #f7e6e0 10px,
+                #f7e6e0 20px
+            );
+            background-size: 200px 200px;
+            overflow: hidden;
+        }
+
+        /* === 2. 상단 정보 바 === */
+        #status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 0;
+            background-color: #ff9aa2; /* 상단 카운터 색상 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* === 3. 게임 메인 영역 === */
+        #game-container {
+            width: 90%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            margin-top: 30px;
+            border: 8px solid #ff5a80; /* 강조 테두리 */
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #ff5a80;
+            font-size: 3.5em;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px #f4a0b6;
+        }
+
+        /* 문장 표시 영역 */
+        #question-display {
+            font-family: 'Cute Font', cursive;
+            font-size: 2.2em;
+            margin-bottom: 30px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            background-color: #fffaf0;
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid #f4a0b6;
+            font-weight: 500;
+        }
+
+        /* 버튼 영역 */
+        .answer-btn {
+            padding: 15px 25px;
+            margin: 8px;
+            font-size: 1.3em;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            background-color: #ffc2d1; 
+            color: #8b0000;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 5px #e799a9;
+            font-weight: bold;
+        }
+        .answer-btn:hover { background-color: #e799a9; }
+        .answer-btn:active { transform: translateY(3px); box-shadow: 0 2px #e799a9; }
+
+        /* 피드백 메시지 */
+        #feedback-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Pacifico', cursive;
+            font-size: 5em;
+            font-weight: bolder;
+            text-shadow: 4px 4px 6px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .correct-feedback { color: #8bc34a; }
+        .wrong-feedback { color: #f44336; }
+
+        /* === 4. 아이스크림 그릇 및 스택 === */
+        #icecream-bowl-area {
+            position: relative;
+            width: 100%;
+            max-width: 250px;
+            height: 350px; 
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3)); /* 그림자 효과 */
+        }
+
+        /* 그릇 스타일 (유리 Sundae Glass) */
+        #bowl {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 2px solid #ccc;
+            border-radius: 10px 10px 50px 50px / 10px 10px 30px 30px;
+            z-index: 5;
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        #bowl::before {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 30px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid #ccc;
+            z-index: 4;
+            border-radius: 0 0 5px 5px;
+        }
+        #bowl::after {
+            content: '';
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        /* 아이스크림 스택 */
+        #icecream-stack {
+            position: absolute;
+            bottom: 85px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 6;
+            transition: transform 0.5s ease-out;
+            transform-origin: bottom;
+        }
+
+        /* 녹는 효과 */
+        .melted { transform: scale(0.9) translateY(10px); opacity: 0.8; }
+
+        /* 아이스크림 스쿱 (질감 및 입체감 강화) */
+        .scoop {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: -40px; 
+            position: relative;
+            /* 기본 입체감 */
+            box-shadow: inset 0 -10px 15px rgba(0, 0, 0, 0.2), 0 5px 10px rgba(0, 0, 0, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            /* 아이스크림 질감 */
+            background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 1%, transparent 10%);
+            background-size: 20px 20px;
+        }
+
+        /* 시럽 (흘러내리는 모양) */
+        .syrup {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            opacity: 0.8;
+            pointer-events: none;
+            /* 시럽 흘러내림 효과 */
+            clip-path: polygon(
+                0% 0%, 100% 0%, 100% 60%, 
+                90% 70%, 80% 65%, 70% 75%, 60% 70%, 50% 80%, 
+                40% 70%, 30% 75%, 20% 65%, 10% 70%, 0% 60%
+            ); 
+            z-index: 7;
+            box-shadow: 0 5px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 토핑 */
+        .topping-container {
+             position: absolute;
+             width: 100%;
+             height: 100%;
+             top: 0;
+             left: 0;
+        }
+        
+        .topping {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background-color: white; 
+            border-radius: 50%;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+            z-index: 8;
+        }
+        .topping.sprinkle {
+            width: 3px;
+            height: 8px;
+            border-radius: 1px;
+            transform: rotate(45deg);
+        }
+        .topping.wafer {
+            width: 15px;
+            height: 3px;
+            background-color: #f5deb3;
+            border-radius: 1px;
+            transform: rotate(-15deg);
+            border: 1px solid #d2b48c;
+        }
+        .topping.fruit {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+
+        /* === 5. 게임 오버 화면 === */
+        #game-over-screen {
+            position: fixed;
+            top: 0;
+    
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            text-align: center;
+            transition: background-color 0.5s ease;
+        }
+        .game-over-content {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        #final-score {
+            font-family: 'Pacifico', cursive;
+            font-size: 6em;
+            margin: 20px 0;
+            color: #ffd700; 
+            text-shadow: 4px 4px #e91e63;
+        }
+
+        #game-over-screen h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        /* 등급별 테마 */
+        .grade-try-again { background-color: rgba(0, 0, 0, 0.85); color: white; }
+        .grade-try-again h2 { color: #ff5a80; }
+        
+        .grade-nice-work { 
+            background-color: #f0f8ff; /* 하늘색 배경 */
+            color: #333;
+            /* 박수 효과 (간단한 애니메이션) */
+            animation: clap-effect 0.3s infinite alternate;
+        }
+        .grade-nice-work h2 { color: #4CAF50; }
+
+        .grade-wonderful-job {
+             background-color: #ffccff; /* 화려한 배경 */
+             color: #333;
+             /* 폭죽/환호 효과 (배경 패턴 추가) */
+             background-image: 
+                 radial-gradient(circle, #ffd700 10%, transparent 10%) 0% 0%,
+                 radial-gradient(circle, #ff69b4 10%, transparent 10%) 50% 50%;
+             background-size: 100px 100px;
+             animation: fanfare 1s infinite alternate;
+        }
+        .grade-wonderful-job h2 { color: #a020f0; }
+
+        /* 애니메이션 키프레임 */
+        @keyframes clap-effect {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.01); }
+        }
+        @keyframes fanfare {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="status-bar">
+        <span>⏰ 시간: <span id="time-left">3:00</span></span>
+        <span>🌟 점수: <span id="score">0</span></span>
+        <span>🚀 단계: <span id="current-stage">1단계 (초)</span></span>
+    </div>
+
+    <div id="game-container">
+        <h1>🍨 Ice Cream Grammar Sundae 🍨</h1>
+        <div id="question-display">게임을 시작하세요!</div>
+        <div id="answer-buttons">
+            <button class="answer-btn" onclick="checkAnswer(1)">1형식</button>
+            <button class="answer-btn" onclick="checkAnswer(2)">2형식</button>
+            <button class="answer-btn" onclick="checkAnswer(3)">3형식</button>
+            <button class="answer-btn" onclick="checkAnswer(4)">4형식</button>
+            <button class="answer-btn" onclick="checkAnswer(5)">5형식</button>
+        </div>
+    </div>
+
+    <div id="icecream-bowl-area">
+        <div id="icecream-stack">
+            </div>
+        <div id="bowl"></div>
+    </div>
+
+    <div id="feedback-message"></div>
+    
+    <div id="game-over-screen">
+        <div class="game-over-content">
+            <h2 id="grade-message"></h2>
+            <p style="font-size: 1.5em; margin-top: 15px;">당신의 최종 스코어는:</p>
+            <div id="final-score">0</div>
+            <p style="font-size: 1.2em; color: #777;">새로고침(F5)을 눌러 다시 도전하세요!</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 데이터 및 초기 설정 ---
+        const GAME_DURATION = 180; // 3분
+        let timeLeft = GAME_DURATION;
+        let score = 0;
+        let stage = 1;
+        let currentQuestion = null;
+        let timerInterval = null;
+        let questionIndex = 0; 
+
+        const scoreElement = document.getElementById('score');
+        const timeLeftElement = document.getElementById('time-left');
+        const stageElement = document.getElementById('current-stage');
+        const questionDisplay = document.getElementById('question-display');
+        const icecreamStack = document.getElementById('icecream-stack');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const gradeMessage = document.getElementById('grade-message');
+        const finalScoreDisplay = document.getElementById('final-score');
+
+        // 문장 형식 문제 데이터 (난이도 유지)
+        const allQuestions = {
+            1: [ // 1단계 (초): 1, 2형식 위주
+                { text: "The old steam train departed promptly.", answer: 1 },
+                { text: "The atmosphere suddenly became tense.", answer: 2 },
+                { text: "He lives in a quiet, secluded village.", answer: 1 },
+                { text: "The ancient ruins appeared magnificent.", answer: 2 },
+                { text: "A peculiar scent lingered in the hallway.", answer: 1 },
+                { text: "Winning the championship felt surreal.", answer: 2 },
+                { text: "The entire audience sat silently.", answer: 1 },
+                { text: "Her explanation sounded rather vague.", answer: 2 }
+            ],
+            2: [ // 2단계 (중): 3, 4형식 위주
+                { text: "The historian discovered a priceless ancient artifact.", answer: 3 },
+                { text: "The company offered the employee a generous retirement package.", answer: 4 },
+                { text: "She usually prefers reading classical literature.", answer: 3 },
+                { text: "Could you please pass me the salt and pepper?", answer: 4 },
+                { text: "The architect presented his client the final blueprint.", answer: 4 },
+                { text: "We carefully analyzed the complex data set.", answer: 3 },
+                { text: "I owe my mentor a great debt of gratitude.", answer: 4 },
+                { text: "The chef skillfully carved the roast turkey.", answer: 3 }
+            ],
+            3: [ // 3단계 (고): 5형식 위주
+                { text: "The intense pressure made the diamond shine brilliantly.", answer: 5 },
+                { text: "They considered his proposal absolutely ludicrous.", answer: 5 },
+                { text: "The unexpected noise caused him to drop the delicate vase.", answer: 5 },
+                { text: "We must keep the laboratory clean at all times.", answer: 5 },
+                { text: "The board appointed the youngest candidate director.", answer: 5 },
+                { text: "I saw the children playing cheerfully in the park.", answer: 5 },
+                { text: "They found the difficult math problem impossible to solve.", answer: 5 },
+                { text: "The critics judged the performance exceptionally moving.", answer: 5 }
+            ]
+        };
+
+        // 각 단계별 보상 및 점수
+        const rewards = {
+            1: { type: 'icecream', points: 2, feedback: "Good!" },
+            2: { type: 'syrup', points: 4, feedback: "Great!" },
+            3: { type: 'topping', points: 6, feedback: "Excellent!" }
+        };
+
+        const icecreamColors = ['#ffcdd2', '#e1f5fe', '#c8e6c9', '#fff9c4', '#f8bbd0', '#bbdefb']; // 파스텔 톤
+        const syrupColors = ['#e53935', '#ffb300', '#6a1b9a']; // 체리, 카라멜, 포도
+        
+        // 토핑 디테일 (과일, 과자 등)
+        const toppingDetails = [
+            { className: 'topping sprinkle', color: '#ff69b4' }, // 핑크 스프링클
+            { className: 'topping sprinkle', color: '#4dd0e1' }, // 파란 스프링클
+            { className: 'topping fruit', color: '#ff8a65' }, // 오렌지 조각
+            { className: 'topping fruit', color: '#8bc34a' }, // 키위 조각
+            { className: 'topping wafer', color: '#f5deb3' } // 웨이퍼 조각
+        ];
+
+
+        // --- 2. 게임 로직 함수 ---
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateDisplay();
+
+                if (timeLeft === 120) { 
+                    stage = 2;
+                    stageElement.textContent = '2단계 (중)';
+                } else if (timeLeft === 60) { 
+                    stage = 3;
+                    stageElement.textContent = '3단계 (고)';
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        function updateDisplay() {
+            scoreElement.textContent = score;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeLeftElement.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        function showNewQuestion() {
+            const currentStageQuestions = allQuestions[stage];
+            const index = questionIndex % currentStageQuestions.length;
+            currentQuestion = currentStageQuestions[index];
+            questionIndex++; 
+
+            questionDisplay.textContent = currentQuestion.text;
+        }
+
+        function checkAnswer(userAnswer) {
+            if (!currentQuestion) return; 
+
+            const isCorrect = userAnswer === currentQuestion.answer;
+
+            if (isCorrect) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer();
+            }
+
+            setTimeout(showNewQuestion, 500);
+        }
+
+        function handleCorrectAnswer() {
+            const reward = rewards[stage];
+            score += reward.points;
+            showFeedback(reward.feedback, 'correct-feedback');
+            addItemToBowl(reward.type);
+            updateDisplay();
+        }
+
+        function handleWrongAnswer() {
+            score = Math.max(-10, score - 1); 
+            showFeedback("Think Again", 'wrong-feedback');
+            meltIcecream();
+            updateDisplay();
+        }
+
+        function showFeedback(message, className) {
+            feedbackMessage.textContent = message;
+            feedbackMessage.className = ''; 
+            feedbackMessage.classList.add(className);
+            feedbackMessage.style.opacity = 1;
+            
+            setTimeout(() => {
+                feedbackMessage.style.opacity = 0;
+            }, 800);
+        }
+
+        function addItemToBowl(type) {
+            const currentScoops = icecreamStack.querySelectorAll('.scoop');
+            
+            if (type === 'icecream') {
+                const newScoop = document.createElement('div');
+                newScoop.classList.add('scoop');
+                newScoop.style.backgroundColor = icecreamColors[Math.floor(Math.random() * icecreamColors.length)];
+                icecreamStack.prepend(newScoop);
+            } else if (type === 'syrup' && currentScoops.length > 0) {
+                const topScoop = currentScoops[0];
+                const syrupIndex = Math.floor(Math.random() * syrupColors.length);
+                
+                const syrupDiv = document.createElement('div');
+                syrupDiv.classList.add('syrup', `syrup-${syrupIndex + 1}`);
+                syrupDiv.style.backgroundColor = syrupColors[syrupIndex]; 
+                topScoop.appendChild(syrupDiv);
+            } else if (type === 'topping' && currentScoops.length > 0) {
+                const topScoop = currentScoops[0];
+                let toppingContainer = topScoop.querySelector('.topping-container');
+                if (!toppingContainer) {
+                    toppingContainer = document.createElement('div');
+                    toppingContainer.classList.add('topping-container');
+                    topScoop.appendChild(toppingContainer);
+                }
+                
+                const detail = toppingDetails[Math.floor(Math.random() * toppingDetails.length)];
+                
+                // 토핑 위치는 상위 스쿱의 임의 영역에 배치
+                const newTopping = createToppingElement(detail, 
+                    Math.random() * 70 + 15, // 15px ~ 85px
+                    Math.random() * 70 + 15);
+                toppingContainer.appendChild(newTopping);
+            }
+        }
+
+        function createToppingElement(detail, top, left) {
+            const newTopping = document.createElement('div');
+            newTopping.classList.add(...detail.className.split(' '));
+            newTopping.style.backgroundColor = detail.color;
+            newTopping.style.top = `${top}px`;
+            newTopping.style.left = `${left}px`;
+            
+            if (detail.className.includes('sprinkle')) {
+                // 스프링클은 랜덤 회전 추가
+                newTopping.style.transform = `rotate(${Math.random() * 180}deg)`;
+            }
+            return newTopping;
+        }
+
+        function meltIcecream() {
+            icecreamStack.classList.add('melted');
+            setTimeout(() => {
+                icecreamStack.classList.remove('melted');
+            }, 500);
+        }
+
+        // 게임 오버 및 등급 판정
+        function gameOver() {
+            const finalScore = score;
+            finalScoreDisplay.textContent = finalScore;
+            
+            gameOverScreen.className = '';
+            let message = '';
+            let gradeClass = '';
+
+            if (finalScore < 30) {
+                message = "Try Again";
+                gradeClass = 'grade-try-again';
+            } else if (finalScore >= 30 && finalScore < 60) {
+                message = "Nice work!";
+                gradeClass = 'grade-nice-work';
+            } else { // 60점 이상
+                message = "Wonderful job!!";
+                gradeClass = 'grade-wonderful-job';
+            }
+
+            gradeMessage.textContent = message;
+            gameOverScreen.classList.add(gradeClass);
+            gameOverScreen.style.display = 'flex';
+        }
+
+        function initGame() {
+            score = 0;
+            timeLeft = GAME_DURATION;
+            stage = 1;
+            questionIndex = 0;
+            icecreamStack.innerHTML = ''; 
+            gameOverScreen.style.display = 'none';
+
+            updateDisplay();
+            stageElement.textContent = '1단계 (초)';
+            showNewQuestion();
+            startTimer();
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
